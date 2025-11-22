@@ -1,7 +1,8 @@
 from circleshape import CircleShape
 import pygame
-from constants import LINE_WIDTH
-
+from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS
+from logger import log_event
+import random
 
 class Asteroid(CircleShape):
     def __init__(self, x, y, radius):
@@ -10,9 +11,29 @@ class Asteroid(CircleShape):
     def draw(self, screen):
         pygame.draw.circle(screen,'white', self.position, self.radius, LINE_WIDTH)
 
-
     def update(self, dt):
         self.position += self.velocity * dt
-       
-       
+
+    def split(self):
+        self.kill() #Immediately .kill() itself
+        if self.radius <= ASTEROID_MIN_RADIUS: #If the radius of the asteroid is less than or equal to ASTEROID_MIN_RADIUS, just return;
+            return
+        
+        log_event("asteroid_split") #Call log_event("asteroid_split") (be sure to import log_event at the top of the file).
+            
+        angle = random.uniform(20 , 50) #Call random.uniform to generate a random angle between 20 and 50 degrees (be sure to import the standard random library at the top of the file).
+           
+        v1 = self.velocity.rotate(angle) #Call the .rotate method on the asteroid's velocity vector to create a new vector representing the first new asteroids movement.
+        v2 = self.velocity.rotate(-angle) #Call the .rotate again for the second new asteroid, but this time rotate it in the opposite direction (negative angle).
+            
+        old_radius = self.radius
+        new_radius = old_radius - ASTEROID_MIN_RADIUS #Compute the new radius of the smaller asteroids using the formula old_radius - ASTEROID_MIN_RADIUS.
+           
+        asteroid_1 = Asteroid(self.position.x, self.position.y, new_radius)
+        asteroid_1.velocity = v1 * 1.2
+           #Create two new Asteroid objects at the current asteroid position with the new radius.
+           #Set the first's .velocity to the first new vector, but make it move faster by scaling it up (multiplying) by 1.2.
+        asteroid_2 = Asteroid(self.position.x, self.position.y, new_radius)
+        asteroid_2.velocity = v2 * 1.2
+            #Do the same for the second asteroid, but with the second new vector.
         
